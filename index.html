@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DAN DA DAN — Universe</title>
+<style>
+  :root{
+    --accent-pink: #ff3366;
+    --accent-purple: #6a5acd;
+    --accent-gold: #ffd700;
+    --bg-1: #0d001a;
+    --bg-2: #060008;
+  }
+
+  /* --- your existing styles --- */
+  .content {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 30px 40px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.05);
+    text-align: center;
+    line-height: 1.7;
+    color: #ddd;
+    animation: fadeIn 3s ease forwards;
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+  }
+
+  /* Base */
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:radial-gradient(circle at top,var(--bg-1),var(--bg-2) 80%);
+    color:#fff;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* LOGIN */
+  #login-section{
+    position:fixed;inset:0;
+    background:radial-gradient(circle at center,#0b0012,#1a001f 70%,#060007);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    z-index:30;transition:transform 1.2s ease,opacity 1s ease;
+  }
+  #login-section.hidden{opacity:0;transform:translateY(-120%);pointer-events:none}
+  .login-box{
+    width:340px;padding:36px;border-radius:20px;
+    background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);
+    text-align:center;box-shadow:0 0 30px rgba(255,0,85,0.2);
+  }
+  .login-box h1{margin:0 0 18px;font-size:2rem;color:var(--accent-pink);text-shadow:0 0 10px var(--accent-pink),0 0 20px var(--accent-purple)}
+  .login-box input{width:86%;padding:10px;margin:10px 0;border-radius:8px;border:none;background:rgba(255,255,255,0.08);color:#fff;outline:none;font-size:1rem}
+  .login-box input:focus{box-shadow:0 0 14px var(--accent-pink)}
+  .login-box button{width:90%;padding:10px;margin-top:12px;border-radius:8px;border:none;background:linear-gradient(45deg,var(--accent-purple),var(--accent-pink));color:#fff;font-weight:700;cursor:pointer;box-shadow:0 0 20px var(--accent-pink)}
+  .login-box button:hover{transform:scale(1.03)}
+
+  /* FLASH */
+  .flash{position:fixed;inset:0;background:radial-gradient(circle at center,var(--accent-pink),#000);opacity:0;pointer-events:none;z-index:40;transition:opacity .7s ease}
+
+  /* HERO INTRO (centered full-screen) */
+  #hero-intro{
+    position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:35;background:radial-gradient(circle at center,#050012,rgba(0,0,0,0.6));opacity:0;pointer-events:none;transition:opacity .8s ease;
+  }
+  #hero-intro.show{opacity:1;pointer-events:auto}
+  .hero-img{
+    width:300px;height:300px;border-radius:50%;object-fit:cover;transform:scale(.75);opacity:0;
+    box-shadow:0 0 40px rgba(255,51,102,0.5);
+  }
+  .hero-name{margin-top:18px;font-size:2rem;color:#ffccd9;text-shadow:0 0 12px rgba(255,51,102,0.25);opacity:0}
+  @keyframes heroPop{0%{opacity:0;transform:scale(.75)}60%{opacity:1;transform:scale(1.06)}100%{transform:scale(1)}}
+  @keyframes nameFade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+
+  /* Main page layout */
+  .page{display:none;opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
+  .page.active{display:block;opacity:1;transform:translateY(0)}
+  header{padding:72px 20px 24px;text-align:center}
+  header h1{font-size:3.2rem;margin:0;color:var(--accent-pink);text-shadow:0 0 18px var(--accent-pink),0 0 36px var(--accent-purple);letter-spacing:3px}
+  header p{color:#ddd;margin-top:12px;max-width:900px;margin-left:auto;margin-right:auto}
+
+  /* grid */
+  .character-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:28px;padding:36px 24px;max-width:1100px;margin:0 auto}
+  .character{
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  .character img{
+    width:180px;height:180px;border-radius:50%;object-fit:cover;cursor:pointer;
+    box-shadow:0 0 28px rgba(255,51,102,0.2),0 0 50px rgba(106,90,205,0.08);
+    transition:transform .35s ease,box-shadow .35s ease;
+  }
+  .character img:hover{transform:scale(1.06);box-shadow:0 0 48px rgba(255,51,102,0.35)}
+  .character h2{margin:0;font-size:1.05rem;color:#ffd6e6;text-shadow:0 0 6px rgba(255,51,102,0.12)}
+
+  /* detail card */
+  .detail-card{
+    max-width:880px;margin:36px auto;padding:36px;border-radius:18px;background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.08);box-shadow:0 0 30px rgba(255,51,102,0.08);text-align:center;
+  }
+  .detail-card .img-wrap{display:flex;justify-content:center}
+  .detail-card img{width:220px;height:220px;border-radius:50%;object-fit:cover;box-shadow:0 0 30px rgba(255,51,102,0.18);margin-bottom:18px}
+  .detail-card h3{margin:6px 0 12px;color:#ffdce9;font-size:1.6rem;text-shadow:0 0 10px rgba(255,51,102,0.12)}
+  .detail-card p{color:#e6e6e6;line-height:1.7;margin:10px 0}
+.content:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 45px rgba(255, 255, 255, 0.15);
+}
+
+  /* back */
+  .back-btn{display:inline-block;margin-top:18px;padding:10px 22px;border-radius:10px;background:linear-gradient(45deg,var(--accent-purple),var(--accent-pink));color:#fff;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:0 0 18px rgba(255,51,102,0.16)}
+  .back-btn:hover{transform:scale(1.03)}
+
+  /* footer */
+  footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid rgba(255,255,255,0.04);margin-top:26px}
+
+  /* responsive tweaks */
+  @media (max-width:520px){
+    .hero-img{width:220px;height:220px}
+    header h1{font-size:2rem}
+  }
+
+  /* AURA EFFECTS */
+.character img {
+  position: relative;
+  border-radius: 50%;
+  transition: transform 0.5s ease, box-shadow 0.5s ease;
+  animation: pulseAura 3s infinite ease-in-out;
+}
+
+/* --- FLOATING PARTICLE EFFECTS --- */
+.character {
+  position: relative;
+  display: inline-block;
+}
+
+.character::before,
+.character::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160%;
+  height: 160%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 0.4;
+  filter: blur(25px);
+  z-index: -1;
+  animation: floatParticles 6s infinite ease-in-out alternate;
+}
+
+/* Per-character aura colors for particles */
+.okarun::before,
+.okarun::after { background: radial-gradient(circle, rgba(0,204,255,0.5), transparent 70%); }
+
+.evileye::before,
+.evileye::after { background: radial-gradient(circle, rgba(153,0,255,0.5), transparent 70%); }
+
+.goldenball::before,
+.goldenball::after { background: radial-gradient(circle, rgba(255,215,0,0.5), transparent 70%); }
+
+.momoayase::before,
+.momoayase::after { background: radial-gradient(circle, rgba(255,102,204,0.5), transparent 70%); }
+
+.shikoayase::before,
+.shikoayase::after { background: radial-gradient(circle, rgba(0,255,153,0.5), transparent 70%); }
+
+.aira::before,
+.aira::after { background: radial-gradient(circle, rgba(255,51,51,0.5), transparent 70%); }
+
+.turbogranny::before,
+.turbogranny::after { background: radial-gradient(circle, rgba(155,135,12,0.5), transparent 70%); }
+
+ /* --- PER-CHARACTER AURA DESCRIPTION CARDS --- */
+.okarun-page .content {
+  border-color: rgba(0, 204, 255, 0.3);
+  box-shadow: 0 0 40px rgba(0, 204, 255, 0.15);
+  background: rgba(0, 204, 255, 0.05);
+}
+
+.evileye-page .content {
+  border-color: rgba(153, 0, 255, 0.3);
+  box-shadow: 0 0 40px rgba(153, 0, 255, 0.15);
+  background: rgba(153, 0, 255, 0.05);
+}
+
+.goldenball-page .content {
+  border-color: rgba(255, 215, 0, 0.3);
+  box-shadow: 0 0 40px rgba(255, 215, 0, 0.15);
+  background: rgba(255, 215, 0, 0.05);
+}
+
+.momoayase-page .content {
+  border-color: rgba(255, 102, 204, 0.3);
+  box-shadow: 0 0 40px rgba(255, 102, 204, 0.15);
+  background: rgba(255, 102, 204, 0.05);
+}
+
+.shikoayase-page .content {
+  border-color: rgba(0, 255, 153, 0.3);
+  box-shadow: 0 0 40px rgba(0, 255, 153, 0.15);
+  background: rgba(0, 255, 153, 0.05);
+}
+
+.aira-page .content {
+  border-color: rgba(255, 51, 51, 0.3);
+  box-shadow: 0 0 40px rgba(255, 51, 51, 0.15);
+  background: rgba(255, 51, 51, 0.05);
+}
+
+.turbogranny-page .content {
+  border-color: rgba(155, 135, 12, 0.3);
+  box-shadow: 0 0 40px rgba(155, 135, 12, 0.15);
+  background: rgba(155, 135, 12, 0.05);
+}
+
+/* Floating aura motion */
+@keyframes floatParticles {
+  0%   { transform: translate(-50%, -50%) scale(1); opacity: 0.4; }
+  50%  { transform: translate(-48%, -52%) scale(1.1); opacity: 0.7; }
+  100% { transform: translate(-52%, -48%) scale(1); opacity: 0.4; }
+}
+
+/* Aura Colors per Character */
+.okarun img { box-shadow: 0 0 40px #00ccff; }          /* Cyan-Blue */
+.okarun img:hover { box-shadow: 0 0 70px #00eaff; }
+
+.evileye img { box-shadow: 0 0 40px #9900ff; }         /* Purple */
+.evileye img:hover { box-shadow: 0 0 70px #bb33ff; }
+
+.goldenball img { box-shadow: 0 0 40px #ffd700; }      /* Gold */
+.goldenball img:hover { box-shadow: 0 0 80px #fff066; }
+
+.momoayase img { box-shadow: 0 0 40px #ff66cc; }       /* Pink aura */
+.momoayase img:hover { box-shadow: 0 0 80px #ff99dd; }
+
+.seikoayase img { box-shadow: 0 0 40px #00ff99; }      /* Mint-Green */
+.seikoayase img:hover { box-shadow: 0 0 80px #66ffcc; }
+
+.aira img { box-shadow: 0 0 40px #ff3333; }            /* Red */
+.aira img:hover { box-shadow: 0 0 80px #ff6666; }
+
+.turbogranny img { box-shadow: 0 0 40px #9b870c; }     /* Brownish Gold */
+.turbogranny img:hover { box-shadow: 0 0 80px #bfa34f; }
+
+/* Pulsing animation for aura glow */
+@keyframes pulseAura {
+  0% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.05); filter: brightness(1.3); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* --- CHARACTER AURA GLOWS & PULSE EFFECTS --- */
+.character img {
+  position: relative;
+  border-radius: 50%;
+  transition: transform 0.5s ease, box-shadow 0.5s ease, filter 0.5s ease;
+  animation: pulseAura 3s infinite ease-in-out;
+}
+
+/* Per-Character Aura Colors */
+.okarun img { box-shadow: 0 0 40px #00ccff; }          /* Cyan */
+.okarun img:hover { box-shadow: 0 0 90px #00eaff; transform: scale(1.1); }
+
+.evileye img { box-shadow: 0 0 40px #9900ff; }         /* Purple */
+.evileye img:hover { box-shadow: 0 0 90px #bb33ff; transform: scale(1.1); }
+
+.goldenball img { box-shadow: 0 0 40px #ffd700; }      /* Gold */
+.goldenball img:hover { box-shadow: 0 0 90px #fff066; transform: scale(1.1); }
+
+.momoayase img { box-shadow: 0 0 40px #ff66cc; }       /* Pink */
+.momoayase img:hover { box-shadow: 0 0 90px #ff99dd; transform: scale(1.1); }
+
+.seikoayase img { box-shadow: 0 0 40px #00ff99; }      /* Mint */
+.seikoayase img:hover { box-shadow: 0 0 90px #66ffcc; transform: scale(1.1); }
+
+.aira img { box-shadow: 0 0 40px #ff3333; }            /* Red */
+.aira img:hover { box-shadow: 0 0 90px #ff6666; transform: scale(1.1); }
+
+.turbogranny img { box-shadow: 0 0 40px #9b870c; }     /* Brown-Gold */
+.turbogranny img:hover { box-shadow: 0 0 90px #bfa34f; transform: scale(1.1); }
+
+/* Soft pulsing aura animation */
+@keyframes pulseAura {
+  0%   { transform: scale(1);   filter: brightness(1); }
+  50%  { transform: scale(1.05); filter: brightness(1.3); }
+  100% { transform: scale(1);   filter: brightness(1); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 25px rgba(255,255,255,0.05); }
+  50% { box-shadow: 0 0 40px rgba(255,255,255,0.15); }
+}
+.content {
+  animation: fadeIn 3s ease forwards, glowPulse 6s infinite ease-in-out;
+}
+
+</style>
+</head>
+<body>
+
+  <!-- Login -->
+  <div id="login-section">
+    <div class="login-box">
+      <h1>DAN DA DAN</h1>
+      <input id="username" placeholder="Username" />
+      <input id="password" type="password" placeholder="Password" />
+      <button id="loginBtn">Login</button>
+    </div>
+  </div>
+
+  <!-- flash -->
+  <div class="flash" id="flash"></div>
+
+  <!-- hero intro -->
+  <div id="hero-intro" aria-hidden="true">
+    <img id="intro-img" class="hero-img" src="okarun.jpg" alt="Intro character" />
+    <div id="intro-name" class="hero-name">Okarun</div>
+  </div>
+
+  <!-- MAIN PAGE -->
+  <main id="main-page" class="page active" role="main">
+    <header>
+      <h1>DAN DA DAN</h1>
+      <p>Welcome to the DAN DA DAN universe — a collision of everyday life and the supernatural. Click a character to learn more.</p>
+    </header>
+
+    <section class="character-section" aria-label="characters">
+      <!-- order matters for intro sequence -->
+      <div class="character">
+        <img id="okarun-link" src="okarun.jpg" alt="Okarun" />
+        <h2>Okarun</h2>
+      </div>
+
+      <div class="character">
+        <img id="evileye-link" src="evileye.jpg" alt="Evil Eye" />
+        <h2>Evil Eye</h2>
+      </div>
+
+      <div class="character">
+        <img id="goldenball-link" src="goldenball.jpg" alt="Golden Ball" />
+        <h2>Golden Ball</h2>
+      </div>
+
+      <div class="character">
+        <img id="momo-link" src="momoayase.jpg" alt="Momo Ayase" />
+        <h2>Momo Ayase</h2>
+      </div>
+
+      <div class="character">
+        <img id="shiko-link" src="shikoayase.jpg" alt="Shiko Ayase" />
+        <h2>Seiko Ayase</h2>
+      </div>
+
+      <div class="character">
+        <img id="aira-link" src="aira.jpg" alt="Aira" />
+        <h2>Aira</h2>
+      </div>
+
+      <div class="character">
+        <img id="turbogranny-link" src="turbogranny.jpg" alt="Turbo Granny" />
+        <h2>Turbo Granny</h2>
+      </div>
+    </section>
+
+    <footer>© 2025 DAN DA DAN Universe | Designed by You</footer>
+  </main>
+
+  <!-- Detail pages (one per character) -->
+  <!-- Okarun -->
+  <section id="okarun-page" class="page okarun-page" aria-labelledby="okarun-title">
+    <header><h1 id="okarun-title">Okarun</h1><p>The speed demon fueled by courage and curiosity.</p></header>
+    <article class="detail-card">
+      <div class="img-wrap"><img src="okarun.jpg" alt="Okarun portrait"></div>
+      <h3>Okarun (Ken Takakura)</h3>
+      <p>Okarun is a spirited teen whose life changes when he encounters the supernatural. Blessed with lightning-quick reflexes and supernatural speed, he darts into danger to protect friends and strangers alike. He’s earnest, fiercely loyal, and often the heart of the team.</p>
+      <p>Beyond raw speed lies his growth: Okarun learns to accept responsibility for the forces he touches, turning fear into fierce compassion and surprising resilience.</p>
+    </article>
+    <div style="text-align:center"><button class="back-btn" data-back="main-page">← Back</button></div>
+    <footer>© 2025 DAN DA DAN Universe | Designed by You</footer>
+  </section>
+
+  <!-- Evil Eye -->
+  <section id="evileye-page" class="page evileye-page" aria-labelledby="evileye-title">
+    <header><h1 id="evileye-title">Evil Eye</h1><p>The entity of vision and vengeance — trapped between light and shadow.</p></header>
+    <article class="detail-card">
+      <div class="img-wrap"><img src="evileye.jpg" alt="Evil Eye portrait"></div>
+      <h3>Evil Eye</h3>
+      <p>Evil Eye is an ancient and enigmatic presence whose gaze bends reality. It represents both menace and misunderstood power — a force born of old grudges and forgotten rites. Few can withstand its stare, and fewer still understand its motives.</p>
+      <p>Its arc is complicated: as it clashes with the living, glimpses of redemption appear, suggesting a being searching for purpose beyond destruction.</p>
+    </article>
+    <div style="text-align:center"><button class="back-btn" data-back="main-page">← Back</button></div>
+    <footer>© 2025 DAN DA DAN Universe | Designed by You</footer>
+  </section>
+
+  <!-- Golden Ball -->
+  <section id="goldenball-page" class="page goldenball-page" aria-labelledby="goldenball-title">
+    <header><h1 id="goldenball-title">Golden Ball</h1><p>The unbreakable spirit — strength wrapped in golden light.</p></header>
+    <article class="detail-card">
+      <div class="img-wrap"><img src="goldenball.jpg" alt="Golden Ball portrait"></div>
+      <h3>Golden Ball</h3>
+      <p>Golden Ball radiates a warm, unshakable energy. A tower of physical strength fused with gentle leadership, his golden aura protects allies and intimidates foes. He fights for the defenseless, charging into the darkest moments with unwavering resolve.</p>
+      <p>His power has a spiritual side: the golden glow isn't just flashy — it heals, steadies, and inspires. Golden Ball stands as a beacon of hope in the DAN DA DAN universe.</p>
+    </article>
+    <div style="text-align:center"><button class="back-btn" data-back="main-page">← Back</button></div>
+    <footer>© 2025 DAN DA DAN Universe | Designed by You</footer>
+  </section>
+
+  <!-- Momo Ayase -->
+  <section id="momo-page" class="page momo-page" aria-labelledby="momo-title">
+    <header><h1 id="momo-title">Momo Ayase</h1><p>Heart, intuition, and an unexpected strength.</p></header>
+    <article class="detail-card">
+      <div class="img-wrap"><img src="momoayase.jpg" alt="Momo Ayase portrait"></div>
+      <h3>Momo Ayase</h3>
+      <p>Momo is the emotional center of the group — smart, perceptive, and brave in quieter, deeper ways. Her sensitivity to supernatural undercurrents often guides Okarun and others away from traps and into clearer choices.</p>
+      <p>She’s quietly brave: when the situation calls for it, Momo steps forward with a steady resolve that reveals surprising inner strength and loyalty.</p>
+    </article>
+    <div style="text-align:center"><button class="back-btn" data-back="main-page">← Back</button></div>
+    <footer>© 2025 DAN DA DAN Universe | Designed by You</footer>
+  </section>
+
+  <!-- Shiko Ayase -->
+  <section id="shiko-page" class="page shiko-page" aria-labelledby="shiko-title">
+    <header><h1 id="shiko-title">Seiko Ayase</h1><p>Wisdom, care, and the anchor of the family.</p></header>
+    <article class="detail-card">
+      <div class="img-wrap"><img src="shikoayase.jpg" alt="Shiko Ayase portrait"></div>
+      <h3>Shiko Ayase</h3>
+      <p>Shiko is the grounding presence — a calm, wise figure who balances youthful chaos with patient guidance. Her knowledge of traditions and steady leadership provide the group with perspective and direction.</p>
+      <p>When danger arises, Seiko’s composed decisiveness and fierce protectiveness reveal a strength that belies her gentle demeanor.</p>
+    </article>
+    <div style="text-align:center"><button class="back-btn" data-back="main-page">← Back</button></div>
+    <footer>© 2025 DAN DA DAN Universe | Designed by You</footer>
+  </section>
+
+  <!-- Aira -->
+  <section id="aira-page" class="page aira-page" aria-labelledby="aira-title">
+    <header><h1 id="aira-title">Aira</h1><p>Swift, clever, and a whisper in the wind.</p></header>
+    <article class="detail-card">
+      <div class="img-wrap"><img src="aira.jpg" alt="Aira portrait"></div>
+      <h3>Aira</h3>
+      <p>Aira is nimble, clever, and a bit of a mystery — an expert at reconnaissance and misdirection. She slips through shadows, gathering the clues others miss and striking when it’s least expected.</p>
+      <p>Her loyalty is fierce, and her agility makes her invaluable in tight situations where brains and speed win the day.</p>
+    </article>
+    <div style="text-align:center"><button class="back-btn" data-back="main-page">← Back</button></div>
+    <footer>© 2025 DAN DA DAN Universe | Designed by You</footer>
+  </section>
+
+  <!-- Turbo Granny -->
+  <section id="turbogranny-page" class="page turbogranny-page" aria-labelledby="turbogranny-title">
+    <header><h1 id="turbogranny-title">Turbo Granny</h1><p>Unexpected chaos — charm, gadgets, and rocket-powered resolve.</p></header>
+    <article class="detail-card">
+      <div class="img-wrap"><img src="turbogranny.jpg" alt="Turbo Granny portrait"></div>
+      <h3>Turbo Granny</h3>
+      <p>Turbo Granny is a delightfully unpredictable force — a tech-savvy elder filled with quirky inventions and surprising combat savvy. She combines old-school wisdom with futuristic gadgets (and sometimes a scooter that’s seen better days).</p>
+      <p>Underestimate her at your peril: Turbo Granny’s experience, humor, and cunning tactics turn the tide when the team needs a wild card.</p>
+    </article>
+    <div style="text-align:center"><button class="back-btn" data-back="main-page">← Back</button></div>
+    <footer>© 2025 DAN DA DAN Universe | Designed by You</footer>
+  </section>
+
+<script>
+  // Elements
+  const flash = document.getElementById('flash');
+  const loginSection = document.getElementById('login-section');
+  const loginBtn = document.getElementById('loginBtn');
+  const heroIntro = document.getElementById('hero-intro');
+  const introImg = document.getElementById('intro-img');
+  const introName = document.getElementById('intro-name');
+  const pages = document.querySelectorAll('.page');
+
+  // character mapping (order = intro order)
+  const characters = [
+    { id:'okarun', img:'okarun.jpg', name:'Okarun', glow:'#ff3366', linkId:'okarun-link', pageId:'okarun-page' },
+    { id:'evileye', img:'evileye.jpg', name:'Evil Eye', glow:'#6a5acd', linkId:'evileye-link', pageId:'evileye-page' },
+    { id:'goldenball', img:'goldenball.jpg', name:'Golden Ball', glow:'#ffd700', linkId:'goldenball-link', pageId:'goldenball-page' },
+    { id:'momo', img:'momoayase.jpg', name:'Momo Ayase', glow:'#ff99cc', linkId:'momo-link', pageId:'momo-page' },
+    { id:'shiko', img:'shikoayase.jpg', name:'Shiko Ayase', glow:'#a3d1ff', linkId:'shiko-link', pageId:'shiko-page' },
+    { id:'aira', img:'aira.jpg', name:'Aira', glow:'#7ef0d6', linkId:'aira-link', pageId:'aira-page' },
+    { id:'turbogranny', img:'turbogranny.jpg', name:'Turbo Granny', glow:'#ffb347', linkId:'turbogranny-link', pageId:'turbogranny-page' }
+  ];
+
+  // show page helper
+  function showPage(id){
+    flash.style.opacity = '1';
+    setTimeout(() => {
+      pages.forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(id);
+      if(target) target.classList.add('active');
+      flash.style.opacity = '0';
+      window.scrollTo(0,0);
+    }, 420);
+  }
+
+  // wire grid links -> pages
+  characters.forEach(c=>{
+    const el = document.getElementById(c.linkId);
+    if(el) el.addEventListener('click', ()=> showPage(c.pageId));
+  });
+
+  // back buttons
+  document.querySelectorAll('.back-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const dest = btn.dataset.back || 'main-page';
+      showPage(dest);
+    });
+  });
+
+  // login flow -> flash -> hero intro sequence -> reveal main page
+  loginBtn.addEventListener('click', ()=>{
+    flash.style.opacity = '1';
+    setTimeout(()=>{
+      loginSection.classList.add('hidden');
+      flash.style.opacity = '0';
+      runHeroIntro();
+    },700);
+  });
+
+  function runHeroIntro(){
+    heroIntro.classList.add('show');
+    let i=0;
+    function next(){
+      if(i>=characters.length){
+        // end intro -> hide and show main page
+        heroIntro.classList.remove('show');
+        // ensure main page visible
+        showPage('main-page');
+        return;
+      }
+      const c = characters[i];
+      introImg.src = c.img;
+      introImg.style.boxShadow = `0 0 60px ${c.glow}, 0 0 120px ${c.glow}33`;
+      introName.textContent = c.name;
+      // reset & animate
+      introImg.style.animation='none';
+      introName.style.animation='none';
+      void introImg.offsetWidth;
+      introImg.style.animation = 'heroPop 700ms cubic-bezier(.2,.9,.2,1) forwards';
+      introName.style.animation = 'nameFade 700ms ease forwards';
+      // slight flash sync (soft pulse)
+      flash.style.background = `radial-gradient(circle at center, ${c.glow}, #000)`;
+      flash.style.opacity = '0.18';
+      setTimeout(()=>{ flash.style.opacity='0'; }, 280);
+      i++;
+      setTimeout(next, 1100);
+    }
+    next();
+  }
+
+  // initial page state - show main page (but hidden behind login until login)
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('main-page').classList.add('active');
+
+  // make sure keyboard accessibility: Enter triggers login
+  document.getElementById('password').addEventListener('keyup', (e)=>{
+    if(e.key === 'Enter') loginBtn.click();
+  });
+
+</script>
+</body>
+</html>
